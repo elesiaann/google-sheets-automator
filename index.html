@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Sheets Automator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect width="28" height="28" rx="6" fill="#0f9d58"/>
+            <rect x="6" y="7" width="16" height="2" rx="1" fill="white"/>
+            <rect x="6" y="11" width="16" height="2" rx="1" fill="white"/>
+            <rect x="6" y="15" width="16" height="2" rx="1" fill="white"/>
+            <rect x="6" y="19" width="10" height="2" rx="1" fill="white"/>
+          </svg>
+        </span>
+        <span class="logo-text">Sheets Automator</span>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="builder">Form Builder</button>
+        <button class="nav-btn" data-tab="preview">Preview Form</button>
+        <button class="nav-btn" data-tab="sheet">Sheet View</button>
+        <button class="nav-btn" data-tab="script">Apps Script</button>
+        <button class="nav-btn" data-tab="setup">Setup Guide</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ── BUILDER TAB ── -->
+    <section class="tab active" id="tab-builder">
+      <div class="builder-layout">
+
+        <!-- Sidebar: field palette -->
+        <aside class="builder-sidebar">
+          <div class="sidebar-title">Form Settings</div>
+          <div class="form-group">
+            <label>Form Title</label>
+            <input type="text" id="formTitle" placeholder="Contact Form" />
+          </div>
+          <div class="form-group">
+            <label>Description <span class="opt">optional</span></label>
+            <textarea id="formDesc" rows="2" placeholder="Fill out this form..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Sheet Name</label>
+            <input type="text" id="sheetName" placeholder="Sheet1" />
+          </div>
+          <div class="form-group">
+            <label>Success Message</label>
+            <input type="text" id="successMsg" placeholder="Thank you! Your response was recorded." />
+          </div>
+
+          <div class="sidebar-divider"></div>
+          <div class="sidebar-title">Add Field</div>
+
+          <div class="field-palette">
+            <button class="palette-btn" data-type="text">
+              <span class="palette-icon">T</span> Short Text
+            </button>
+            <button class="palette-btn" data-type="textarea">
+              <span class="palette-icon">¶</span> Long Text
+            </button>
+            <button class="palette-btn" data-type="email">
+              <span class="palette-icon">@</span> Email
+            </button>
+            <button class="palette-btn" data-type="number">
+              <span class="palette-icon">#</span> Number
+            </button>
+            <button class="palette-btn" data-type="date">
+              <span class="palette-icon">📅</span> Date
+            </button>
+            <button class="palette-btn" data-type="select">
+              <span class="palette-icon">▾</span> Dropdown
+            </button>
+            <button class="palette-btn" data-type="radio">
+              <span class="palette-icon">◉</span> Radio
+            </button>
+            <button class="palette-btn" data-type="checkbox">
+              <span class="palette-icon">☑</span> Checkbox
+            </button>
+            <button class="palette-btn" data-type="phone">
+              <span class="palette-icon">📞</span> Phone
+            </button>
+            <button class="palette-btn" data-type="url">
+              <span class="palette-icon">🔗</span> URL
+            </button>
+          </div>
+
+          <div class="sidebar-divider"></div>
+          <button class="btn btn-danger-outline full-width" id="btnClearForm">Clear All Fields</button>
+        </aside>
+
+        <!-- Main: field list -->
+        <div class="builder-main">
+          <div class="builder-header">
+            <div>
+              <h2 id="builderTitle">Form Builder</h2>
+              <p class="builder-sub">Add fields from the left panel, then drag to reorder.</p>
+            </div>
+            <div class="builder-actions">
+              <span class="field-count" id="fieldCount">0 fields</span>
+            </div>
+          </div>
+
+          <div id="fieldList" class="field-list">
+            <div class="drop-hint" id="dropHint">
+              <div class="drop-hint-icon">➕</div>
+              <p>Click a field type on the left to add it here</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: field editor -->
+        <aside class="field-editor" id="fieldEditor">
+          <div class="sidebar-title">Edit Field</div>
+          <div id="editorBody">
+            <div class="editor-placeholder">
+              <div style="font-size:2rem;margin-bottom:8px">✏️</div>
+              <p>Click a field to edit its properties</p>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- ── PREVIEW TAB ── -->
+    <section class="tab" id="tab-preview">
+      <div class="preview-layout">
+        <div class="preview-frame">
+          <div class="preview-card" id="previewCard">
+            <div class="preview-empty">
+              <div style="font-size:2.5rem;margin-bottom:12px">📋</div>
+              <p>Build your form first — then preview it here!</p>
+            </div>
+          </div>
+        </div>
+        <div class="preview-sidebar">
+          <div class="sidebar-title">Submission Log</div>
+          <p class="hint">Submissions here are stored in your browser and shown in Sheet View.</p>
+          <div id="submissionLog" class="submission-log">
+            <div class="log-empty">No submissions yet</div>
+          </div>
+          <button class="btn btn-danger-outline btn-sm full-width mt-12" id="btnClearSubs">Clear Submissions</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SHEET VIEW TAB ── -->
+    <section class="tab" id="tab-sheet">
+      <div class="sheet-toolbar">
+        <div class="sheet-info">
+          <span class="sheet-name-badge" id="sheetNameBadge">Sheet1</span>
+          <span class="sheet-count" id="sheetCount">0 rows</span>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn btn-ghost btn-sm" id="btnExportCSV">⬇ Export CSV</button>
+          <button class="btn btn-ghost btn-sm" id="btnClearSheet">Clear Data</button>
+        </div>
+      </div>
+      <div class="sheet-wrap">
+        <table class="sheet-table" id="sheetTable">
+          <thead id="sheetHead"></thead>
+          <tbody id="sheetBody"></tbody>
+        </table>
+        <div class="sheet-empty" id="sheetEmpty">
+          <div style="font-size:2.5rem;margin-bottom:12px">📊</div>
+          <p>No data yet. Submit the preview form to populate the sheet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SCRIPT TAB ── -->
+    <section class="tab" id="tab-script">
+      <div class="script-layout">
+        <div class="script-panel">
+          <div class="script-header">
+            <h3>Google Apps Script</h3>
+            <p class="hint">Paste this into your Google Sheet's Apps Script editor (<code>Extensions → Apps Script</code>)</p>
+            <button class="btn btn-primary btn-sm" id="btnCopyScript">Copy Script</button>
+          </div>
+          <div class="code-wrap">
+            <pre id="scriptOutput" class="code-block"></pre>
+          </div>
+        </div>
+        <div class="script-panel">
+          <div class="script-header">
+            <h3>HTML Form Code</h3>
+            <p class="hint">Embed this form on any website. Replace <code>SCRIPT_URL</code> with your deployed Apps Script URL.</p>
+            <button class="btn btn-primary btn-sm" id="btnCopyHTML">Copy HTML</button>
+          </div>
+          <div class="code-wrap">
+            <pre id="htmlOutput" class="code-block"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SETUP GUIDE TAB ── -->
+    <section class="tab" id="tab-setup">
+      <div class="guide-wrap">
+        <div class="guide-hero">
+          <div class="guide-hero-icon">🚀</div>
+          <h1>How to Connect Your Form to Google Sheets</h1>
+          <p>Follow these steps to have form submissions automatically appear in your Google Sheet.</p>
+        </div>
+
+        <div class="guide-steps">
+
+          <div class="guide-step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h3>Create a Google Sheet</h3>
+              <p>Go to <a href="https://sheets.google.com" target="_blank" rel="noopener">sheets.google.com</a> and create a new spreadsheet. Name it anything you like — the sheet tab name should match what you set in the Form Builder (default: <strong>Sheet1</strong>).</p>
+            </div>
+          </div>
+
+          <div class="guide-step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h3>Open Apps Script</h3>
+              <p>In your Google Sheet, click <strong>Extensions → Apps Script</strong>. A new script editor tab will open.</p>
+              <div class="step-tip">💡 Delete any existing code in the editor before pasting.</div>
+            </div>
+          </div>
+
+          <div class="guide-step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <h3>Paste the Generated Script</h3>
+              <p>Go to the <strong>Apps Script</strong> tab above, copy the generated script, and paste it into the editor. Click <strong>Save</strong> (Ctrl+S / Cmd+S).</p>
+            </div>
+          </div>
+
+          <div class="guide-step">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <h3>Deploy as Web App</h3>
+              <p>Click <strong>Deploy → New deployment</strong>. Set:</p>
+              <ul class="guide-list">
+                <li><strong>Type:</strong> Web app</li>
+                <li><strong>Execute as:</strong> Me</li>
+                <li><strong>Who has access:</strong> Anyone</li>
+              </ul>
+              <p>Click <strong>Deploy</strong>, authorize the permissions, and copy the <strong>Web App URL</strong>.</p>
+              <div class="step-tip">🔒 Authorization is required so the script can write to your sheet on your behalf.</div>
+            </div>
+          </div>
+
+          <div class="guide-step">
+            <div class="step-num">5</div>
+            <div class="step-body">
+              <h3>Update the Form HTML</h3>
+              <p>Copy the <strong>HTML Form Code</strong> from the Apps Script tab. Replace <code>SCRIPT_URL</code> with the Web App URL you just copied. Embed the HTML on your website.</p>
+            </div>
+          </div>
+
+          <div class="guide-step">
+            <div class="step-num">6</div>
+            <div class="step-body">
+              <h3>Test It!</h3>
+              <p>Submit the form. Within seconds the data will appear in your Google Sheet — including a <strong>Timestamp</strong> column added automatically.</p>
+              <div class="step-tip">✅ Headers are written automatically on the first submission.</div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="guide-faq">
+          <h2>FAQ</h2>
+
+          <div class="faq-item">
+            <div class="faq-q">Why do I need to authorize the script?</div>
+            <div class="faq-a">Google Apps Script needs permission to read and write data to your spreadsheet on your behalf. Your data stays in your own Google account — nothing is sent to third-party servers.</div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q">Can I add more fields later?</div>
+            <div class="faq-a">Yes! Add new fields in the Form Builder, regenerate the script and HTML, and redeploy as a new version. New columns will be appended automatically.</div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q">How do I get email notifications on new submissions?</div>
+            <div class="faq-a">In Apps Script, add <code>MailApp.sendEmail("you@email.com", "New submission", JSON.stringify(data));</code> inside the <code>doPost</code> function, then redeploy.</div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q">Is CORS an issue?</div>
+            <div class="faq-a">The generated form uses <code>fetch</code> with <code>no-cors</code> mode to avoid CORS errors. The script still receives and processes the data correctly.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Field editor modal for mobile -->
+  <div class="modal-overlay" id="mobileEditorOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Edit Field</h2>
+        <button class="modal-close" id="closeMobileEditor">&times;</button>
+      </div>
+      <div class="modal-body" id="mobileEditorBody"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
